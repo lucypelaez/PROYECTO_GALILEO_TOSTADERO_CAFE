@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Tostadero de Café</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F0E8;
+    --surface: #FDFAF5;
+    --surface2: #EDE8DC;
+    --text: #1A1510;
+    --text2: #6B6155;
+    --accent: #3C2A0E;
+    --accent2: #7B5C2A;
+    --gold: #C4922A;
+    --gold-light: #F0D8A0;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --border: rgba(60,42,14,0.12);
+    --radius: 12px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-wrap {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-wrap svg { width: 26px; height: 26px; }
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; font-weight: 400;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .header-text p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .badge {
+    margin-left: auto;
+    background: var(--gold-light);
+    color: var(--accent2);
+    font-size: 12px; font-weight: 500;
+    padding: 5px 14px; border-radius: 20px;
+    border: 1px solid rgba(196,146,42,0.3);
+  }
+
+  /* KPIs */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .kpi-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--accent); line-height: 1; }
+  .kpi-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+
+  /* CARDS */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin-bottom: 14px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .legend-sq { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* CANAL */
+  .canal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .canal-box { border-radius: 8px; padding: 16px 12px; text-align: center; }
+  .canal-pct { font-family: 'DM Serif Display', serif; font-size: 32px; line-height: 1; }
+  .canal-name { font-size: 12px; margin-top: 4px; font-weight: 500; }
+
+  /* PROCESO BARS */
+  .proceso-list { display: flex; flex-direction: column; gap: 10px; }
+  .proceso-item { display: flex; align-items: center; gap: 10px; }
+  .proceso-label { width: 56px; font-size: 12px; color: var(--text2); flex-shrink: 0; }
+  .proceso-bar-bg { flex: 1; height: 7px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+  .proceso-bar { height: 100%; border-radius: 4px; }
+  .proceso-tag { font-size: 11px; padding: 2px 9px; border-radius: 10px; font-weight: 500; flex-shrink: 0; }
+
+  /* RECOMENDACIONES */
+  .rec-list { list-style: none; }
+  .rec-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; line-height: 1.6; color: var(--text);
+  }
+  .rec-list li:last-child { border-bottom: none; }
+  .rec-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--gold-light); color: var(--accent2);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .rec-list strong { color: var(--accent); }
+
+  /* FOOTER */
+  .footer { margin-top: 1.5rem; text-align: center; font-size: 11px; color: var(--text2); opacity: 0.6; }
+
+  @media (max-width: 640px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .row2, .row3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: white; }
+    .card, .kpi { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="1" x2="6" y2="4"/>
+        <line x1="10" y1="1" x2="10" y2="4"/>
+        <line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Análisis de negocio — Tostadero de café</h1>
+      <p>Resumen ejecutivo · 119 transacciones analizadas</p>
+    </div>
+    <span class="badge">Asturias</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Transacciones</div>
+      <div class="kpi-value">119</div>
+      <div class="kpi-sub">trazabilidad completa</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ticket medio</div>
+      <div class="kpi-value">34,40€</div>
+      <div class="kpi-sub">gasto por cliente</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Canal online</div>
+      <div class="kpi-value">50%</div>
+      <div class="kpi-sub">= tienda física</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Café estrella</div>
+      <div class="kpi-value" style="font-size:18px; padding-top:4px;">Etiopía<br>Yirgacheffe</div>
+      <div class="kpi-sub">mejor valoración</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Facturación por café</div>
+      <div style="position:relative; height:220px;"><canvas id="chartCafe"></canvas></div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sq" style="background:#3C2A0E"></span>Etiopía Yirgacheffe</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#7B5C2A"></span>Colombia Huila</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#C4922A"></span>Guatemala Antigua</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#E8C27A"></span>Kenya Nyeri</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#F0DEB8"></span>Brasil Cerrado</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Facturación vs ticket medio por zona</div>
+      <div style="position:relative; height:220px;"><canvas id="chartZona"></canvas></div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sq" style="background:#3C2A0E"></span>Facturación total (€)</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#C4922A"></span>Ticket medio (€)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="card">
+      <div class="card-title">Formato más vendido</div>
+      <div style="position:relative; height:170px;"><canvas id="chartFormato"></canvas></div>
+      <div class="legend" style="justify-content:center; margin-top:12px;">
+        <span class="legend-item"><span class="legend-sq" style="background:#3C2A0E"></span>250 g</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#7B5C2A"></span>500 g</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#E8C27A"></span>1 kg</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Canal de venta</div>
+      <div class="canal-grid" style="margin-top:8px;">
+        <div class="canal-box" style="background:#EDE8DC;">
+          <div class="canal-pct" style="color:#3C2A0E;">50%</div>
+          <div class="canal-name" style="color:#7B5C2A;">Online</div>
+        </div>
+        <div class="canal-box" style="background:#F5EDD8;">
+          <div class="canal-pct" style="color:#3C2A0E;">50%</div>
+          <div class="canal-name" style="color:#7B5C2A;">Física</div>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#6B6155; text-align:center; margin-top:14px;">Equilibrio perfecto entre canales</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Proceso preferido</div>
+      <div class="proceso-list" style="margin-top:6px;">
+        <div class="proceso-item">
+          <span class="proceso-label">Lavado</span>
+          <div class="proceso-bar-bg"><div class="proceso-bar" style="width:72%;background:#3C2A0E;"></div></div>
+          <span class="proceso-tag" style="background:#F0D8A0;color:#7B5C2A;">★ top</span>
+        </div>
+        <div class="proceso-item">
+          <span class="proceso-label">Honey</span>
+          <div class="proceso-bar-bg"><div class="proceso-bar" style="width:46%;background:#C4922A;"></div></div>
+          <span class="proceso-tag" style="background:#EDE8DC;color:#6B6155;">medio</span>
+        </div>
+        <div class="proceso-item">
+          <span class="proceso-label">Natural</span>
+          <div class="proceso-bar-bg"><div class="proceso-bar" style="width:28%;background:#E8C27A;"></div></div>
+          <span class="proceso-tag" style="background:#EDE8DC;color:#6B6155;">bajo</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#6B6155; margin-top:14px;">Tueste claro preferido en Asturias</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recomendaciones estratégicas</div>
+    <ul class="rec-list">
+      <li>
+        <span class="rec-num">1</span>
+        <span>Potenciar el <strong>canal online</strong> para formatos de 1 kg — mayor ahorro logístico y clientes fieles a un origen concreto.</span>
+      </li>
+      <li>
+        <span class="rec-num">2</span>
+        <span>Lanzar un <strong>Pack Degustación</strong> de 3 × 250 g con los cafés menos vendidos para ampliar su exposición y captar nuevos clientes.</span>
+      </li>
+      <li>
+        <span class="rec-num">3</span>
+        <span><strong>Nicho premium rural:</strong> Pola de Lena y Nava presentan el ticket medio más alto. Diseñar promociones específicas para ese segmento de alto valor.</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="footer">Dashboard generado a partir del análisis del tostadero · Asturias</div>
+</div>
+
+<script>
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+const gridC = 'rgba(60,42,14,0.08)';
+const labelC = '#6B6155';
+
+new Chart(document.getElementById('chartCafe'), {
+  type: 'bar',
+  data: {
+    labels: ['Etiopía\nYirgacheffe','Colombia\nHuila','Guatemala\nAntigua','Kenya\nNyeri','Brasil\nCerrado'],
+    datasets: [{
+      data: [820, 740, 480, 460, 390],
+      backgroundColor: ['#3C2A0E','#7B5C2A','#C4922A','#E8C27A','#F0DEB8'],
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + ' €' } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: labelC, maxRotation: 0 } },
+      y: { grid: { color: gridC }, ticks: { color: labelC, callback: v => v + '€' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartZona'), {
+  type: 'bar',
+  data: {
+    labels: ['Oviedo','Villaviciosa','Gijón','Avilés','Nava','P.Lena'],
+    datasets: [
+      { label: 'Facturación', data: [620, 590, 480, 440, 360, 230], backgroundColor: '#3C2A0E', borderRadius: 4, borderSkipped: false, yAxisID: 'y' },
+      { label: 'Ticket medio', data: [27, 25, 30, 26, 33, 33], backgroundColor: '#C4922A', borderRadius: 4, borderSkipped: false, yAxisID: 'y2' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: labelC } },
+      y: { grid: { color: gridC }, ticks: { color: '#3C2A0E', callback: v => v + '€' }, position: 'left' },
+      y2: { grid: { display: false }, ticks: { color: '#C4922A', callback: v => v + '€' }, position: 'right' }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartFormato'), {
+  type: 'doughnut',
+  data: {
+    labels: ['250 g','500 g','1 kg'],
+    datasets: [{ data: [42, 35, 23], backgroundColor: ['#3C2A0E','#7B5C2A','#E8C27A'], borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + '%' } } }
+  }
+});
+</script>
+</body>
+</html>
