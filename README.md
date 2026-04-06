@@ -1,11 +1,14 @@
 ## ☕ Proyecto Galileo: Tostadero de Café Premium
 ---
+
 ### 📖 Resumen del Proyecto
 
 Este proyecto transforma datos crudos de operaciones de un tostadero de café en un ecosistema de toma de decisiones. A través de un proceso de limpieza, normalización (3FN) y análisis estadístico, el equipo identificó patrones de consumo y oportunidades de optimización en el catálogo de café de especialidad.
 
 El resultado final es un Dashboard interactivo que presenta los KPIs críticos para el liderazgo del mercado premium en 2026.
+
 ---
+
 ### 🛠️ Stack Técnico y Metodología
 
 #### 1. Ingeniería de Datos
@@ -25,6 +28,7 @@ El resultado final es un Dashboard interactivo que presenta los KPIs críticos p
 #### 3. Visualización
    
 Desarrollo de un Dashboard interactivo con KPI's principales, tendencias de consumo y propuestas de mejora.
+
 ---
 ### 📊 Hallazgos Críticos y Recomendaciones
 
